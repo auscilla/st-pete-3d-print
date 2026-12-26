@@ -1,0 +1,10 @@
+{
+  "name": "st-pete-3d-print",
+  "private": true,
+  "type": "module",
+  "description": "Static site and instant STL quote calculator for St. Pete 3D Print",
+  "scripts": {
+    "test": "node --test",
+    "start": "python3 -m http.server 4173"
+  }
+}

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://stpete3dprint.com/sitemap.xml

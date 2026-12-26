@@ -1,0 +1,354 @@
+import { CONFIG } from "./config.js";
+import { checkBuildVolumeFit } from "./fit-check.js";
+import { calculateQuote, formatCm3, formatGrams, formatMm, formatUsd } from "./pricing.js";
+import { buildMailtoUrl, buildQuoteSummary } from "./quote-summary.js";
+import { parseStl, StlParseError } from "./stl-parser.js";
+
+const state = {
+  file: null,
+  parseResult: null,
+  fitResult: null,
+  quote: null,
+};
+
+const els = {
+  dropzone: document.querySelector("#dropzone"),
+  fileInput: document.querySelector("#stl-file"),
+  fileMeta: document.querySelector("#file-meta"),
+  parseError: document.querySelector("#parse-error"),
+  results: document.querySelector("#quote-results"),
+  material: document.querySelector("#material"),
+  preset: document.querySelector("#preset"),
+  fitBadge: document.querySelector("#fit-badge"),
+  fitMessage: document.querySelector("#fit-message"),
+  bbox: document.querySelector("#out-bbox"),
+  volume: document.querySelector("#out-volume"),
+  triangles: document.querySelector("#out-triangles"),
+  materialOut: document.querySelector("#out-material"),
+  presetOut: document.querySelector("#out-preset"),
+  weight: document.querySelector("#out-weight"),
+  materialCost: document.querySelector("#out-material-cost"),
+  markup: document.querySelector("#out-markup"),
+  total: document.querySelector("#out-total"),
+  summary: document.querySelector("#quote-summary"),
+  form: document.querySelector("#rush-form"),
+  formStatus: document.querySelector("#form-status"),
+  submitBtn: document.querySelector("#submit-quote"),
+  copyBtn: document.querySelector("#copy-summary"),
+  emailBtn: document.querySelector("#email-summary"),
+  amsNote: document.querySelector("#ams-note"),
+  year: document.querySelector("#year"),
+};
+
+init();
+
+function init() {
+  fillMaterialAndPresetOptions();
+  bindUpload();
+  bindQuoteControls();
+  bindForm();
+  if (els.year) els.year.textContent = String(new Date().getFullYear());
+  if (els.amsNote) els.amsNote.textContent = CONFIG.printer.ams.note;
+  updateContactHints();
+}
+
+function fillMaterialAndPresetOptions() {
+  els.material.innerHTML = CONFIG.materials
+    .map(
+      (material) =>
+        `<option value="${material.id}" ${material.id === CONFIG.defaultMaterialId ? "selected" : ""}>${material.name} — $${material.costPerKg}/kg, ${material.densityGPerCm3} g/cm³</option>`,
+    )
+    .join("");
+  els.preset.innerHTML = CONFIG.presets
+    .map(
+      (preset) =>
+        `<option value="${preset.id}" ${preset.id === CONFIG.defaultPresetId ? "selected" : ""}>${preset.name} — ~${Math.round(preset.effectiveFillFactor * 100)}% effective fill</option>`,
+    )
+    .join("");
+}
+
+function bindUpload() {
+  const openPicker = () => els.fileInput.click();
+  els.dropzone.addEventListener("click", openPicker);
+  els.dropzone.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      openPicker();
+    }
+  });
+
+  ["dragenter", "dragover"].forEach((type) => {
+    els.dropzone.addEventListener(type, (event) => {
+      event.preventDefault();
+      els.dropzone.classList.add("is-dragover");
+    });
+  });
+  ["dragleave", "drop"].forEach((type) => {
+    els.dropzone.addEventListener(type, (event) => {
+      event.preventDefault();
+      els.dropzone.classList.remove("is-dragover");
+    });
+  });
+  els.dropzone.addEventListener("drop", (event) => {
+    const file = event.dataTransfer?.files?.[0];
+    if (file) handleFile(file);
+  });
+  els.fileInput.addEventListener("change", () => {
+    const file = els.fileInput.files?.[0];
+    if (file) handleFile(file);
+  });
+}
+
+function bindQuoteControls() {
+  els.material.addEventListener("change", refreshQuote);
+  els.preset.addEventListener("change", refreshQuote);
+}
+
+function bindForm() {
+  els.form.addEventListener("submit", onSubmit);
+  els.copyBtn.addEventListener("click", copySummary);
+  els.emailBtn.addEventListener("click", openEmail);
+  els.form.addEventListener("input", updateSummaryField);
+}
+
+async function handleFile(file) {
+  clearError();
+  state.file = file;
+  state.parseResult = null;
+  state.fitResult = null;
+  state.quote = null;
+  els.results.hidden = true;
+
+  const name = file.name || "upload.stl";
+  els.fileMeta.textContent = `${name} · ${formatBytes(file.size)}`;
+  setFormStatus("");
+
+  if (!name.toLowerCase().endsWith(".stl")) {
+    showError("Please upload a .stl file. Other formats are not supported by this instant quote tool.");
+    return;
+  }
+  if (file.size === 0) {
+    showError("This file is empty. Upload a binary or ASCII .stl mesh with triangle data.");
+    return;
+  }
+  if (file.size > CONFIG.quote.maxFileBytes) {
+    showError(
+      `This STL is ${formatBytes(file.size)}, which is larger than the ${formatBytes(CONFIG.quote.maxFileBytes)} browser limit. Export a lighter mesh or split the part.`,
+    );
+    return;
+  }
+
+  try {
+    const buffer = await file.arrayBuffer();
+    const parseResult = parseStl(buffer);
+    const fitResult = checkBuildVolumeFit(parseResult.boundingBox);
+    state.parseResult = parseResult;
+    state.fitResult = fitResult;
+    refreshQuote();
+    els.results.hidden = false;
+    document.querySelector("#quote-results")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  } catch (error) {
+    const message =
+      error instanceof StlParseError
+        ? error.message
+        : "Could not read this STL. The file may be corrupt or incomplete.";
+    showError(message);
+  }
+}
+
+function refreshQuote() {
+  if (!state.parseResult || !state.fitResult) return;
+
+  const quote = calculateQuote({
+    meshVolumeCm3: state.parseResult.volumeCm3,
+    materialId: els.material.value,
+    presetId: els.preset.value,
+  });
+  state.quote = quote;
+
+  const box = state.parseResult.boundingBox;
+  els.bbox.textContent = `${formatMm(box.sizeX)} × ${formatMm(box.sizeY)} × ${formatMm(box.sizeZ)}`;
+  els.volume.textContent = `${formatCm3(state.parseResult.volumeCm3)} (${state.parseResult.volumeMm3.toFixed(1)} mm³)`;
+  els.triangles.textContent = String(state.parseResult.triangleCount);
+  els.materialOut.textContent = `${quote.material.name} · ${quote.material.densityGPerCm3} g/cm³ · $${quote.material.costPerKg}/kg`;
+  els.presetOut.textContent = `${quote.preset.name} · ${Math.round(quote.preset.effectiveFillFactor * 100)}% effective fill`;
+  if (state.fitResult.fits) {
+    els.weight.textContent = formatGrams(quote.weightGrams);
+    els.materialCost.textContent = formatUsd(quote.materialCost);
+    els.markup.textContent = `${formatUsd(quote.markupAmount)} (${quote.markupPercent}%)`;
+    els.total.textContent = formatUsd(quote.totalQuote);
+  } else {
+    els.weight.textContent = "Unavailable";
+    els.materialCost.textContent = "Unavailable";
+    els.markup.textContent = "Unavailable";
+    els.total.textContent = "No quote — oversized";
+  }
+
+  els.fitBadge.className = `badge ${state.fitResult.fits ? (state.fitResult.rotationNeeded ? "badge-warn" : "badge-ok") : "badge-bad"}`;
+  els.fitBadge.textContent = state.fitResult.fits
+    ? state.fitResult.rotationNeeded
+      ? "Fits with rotation"
+      : "Fits P2S bed"
+    : "Oversized — cannot quote";
+  els.fitMessage.textContent = state.fitResult.message;
+
+  const blocked = !state.fitResult.fits;
+  els.submitBtn.disabled = blocked;
+  els.copyBtn.disabled = blocked;
+  els.emailBtn.disabled = blocked;
+  els.form.classList.toggle("is-blocked", blocked);
+  updateSummaryField();
+}
+
+function currentCustomer() {
+  const data = new FormData(els.form);
+  return {
+    name: String(data.get("name") || "").trim(),
+    email: String(data.get("email") || "").trim(),
+    phone: String(data.get("phone") || "").trim(),
+    neededBy: String(data.get("neededBy") || "").trim(),
+    notes: String(data.get("notes") || "").trim(),
+  };
+}
+
+function currentSummary() {
+  return buildQuoteSummary({
+    filename: state.file?.name,
+    parseResult: state.parseResult,
+    fitResult: state.fitResult,
+    quote: state.quote,
+    customer: currentCustomer(),
+  });
+}
+
+function updateSummaryField() {
+  if (!els.summary) return;
+  els.summary.value = state.parseResult ? currentSummary() : "Upload an STL to attach the parsed quote summary.";
+}
+
+async function onSubmit(event) {
+  event.preventDefault();
+  setFormStatus("");
+
+  if (!state.parseResult || !state.quote) {
+    setFormStatus("Upload a valid STL before sending a rush request.", "bad");
+    return;
+  }
+  if (!state.fitResult?.fits) {
+    setFormStatus("This part is larger than the 256 × 256 × 256 mm P2S build volume, so a standard quote cannot be submitted.", "bad");
+    return;
+  }
+  if (!els.form.reportValidity()) return;
+
+  const summary = currentSummary();
+  const endpoint = CONFIG.business.formEndpoint.trim();
+
+  if (endpoint) {
+    try {
+      const payload = new FormData(els.form);
+      payload.set("quoteSummary", summary);
+      payload.set("filename", state.file.name);
+      payload.set("instantQuoteUsd", String(state.quote.totalQuote));
+      if (state.file) payload.set("stl", state.file, state.file.name);
+      const response = await fetch(endpoint, { method: "POST", body: payload });
+      if (!response.ok) {
+        throw new Error(`Form endpoint returned ${response.status}`);
+      }
+      setFormStatus("Rush request sent. We will follow up using the email you provided.", "ok");
+    } catch (error) {
+      setFormStatus(
+        "The form endpoint did not accept the request. Copy the quote summary or open it in email, and attach the STL.",
+        "bad",
+      );
+    }
+    return;
+  }
+
+  try {
+    await navigator.clipboard.writeText(summary);
+    setFormStatus(
+      "No backend is connected yet, so the quote summary was copied to your clipboard. Open it in email and attach the .stl file.",
+      "ok",
+    );
+  } catch {
+    setFormStatus(
+      "No backend is connected yet. Copy the quote summary below, email it, and attach the .stl file.",
+      "ok",
+    );
+  }
+}
+
+async function copySummary() {
+  if (!state.parseResult) {
+    setFormStatus("Upload an STL before copying a quote summary.", "bad");
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(currentSummary());
+    setFormStatus("Quote summary copied. Attach the .stl file when you send it.", "ok");
+  } catch {
+    els.summary.focus();
+    els.summary.select();
+    setFormStatus("Clipboard access was blocked. The summary is selected so you can copy it manually.", "bad");
+  }
+}
+
+function openEmail() {
+  if (!state.parseResult) {
+    setFormStatus("Upload an STL before opening an email.", "bad");
+    return;
+  }
+  const email = CONFIG.business.contactEmail.trim();
+  if (!email) {
+    setFormStatus(
+      "A public contact email is not listed yet. Copy the quote summary and attach the .stl file when email is available.",
+      "bad",
+    );
+    return;
+  }
+  const url = buildMailtoUrl({
+    email,
+    subject: `Rush 3D print quote — ${state.file?.name || "STL"}`,
+    body: currentSummary(),
+  });
+  window.location.href = url;
+}
+
+function updateContactHints() {
+  const email = CONFIG.business.contactEmail.trim();
+  const phone = CONFIG.business.phone.trim();
+  const endpoint = CONFIG.business.formEndpoint.trim();
+  const hint = document.querySelector("#contact-hint");
+  if (!hint) return;
+
+  const bits = [];
+  if (endpoint) {
+    bits.push("Quote requests are sent through the shop form.");
+  } else {
+    bits.push("Online file upload is not connected yet. Use Copy Quote Summary or Open in Email, and attach the .stl file.");
+  }
+  if (email) bits.push(`Email: ${email}.`);
+  if (phone) bits.push(`Phone: ${phone}.`);
+  hint.textContent = bits.join(" ");
+}
+
+function showError(message) {
+  els.parseError.hidden = false;
+  els.parseError.textContent = message;
+}
+
+function clearError() {
+  els.parseError.hidden = true;
+  els.parseError.textContent = "";
+}
+
+function setFormStatus(message, kind = "") {
+  els.formStatus.textContent = message;
+  els.formStatus.dataset.kind = kind;
+}
+
+function formatBytes(bytes) {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
