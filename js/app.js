@@ -52,6 +52,7 @@ function init() {
   if (els.year) els.year.textContent = String(new Date().getFullYear());
   if (els.amsNote) els.amsNote.textContent = CONFIG.printer.ams.note;
   updateContactHints();
+  updateFooterContact();
 }
 
 function fillMaterialAndPresetOptions() {
@@ -323,21 +324,48 @@ function openEmail() {
 }
 
 function updateContactHints() {
-  const email = CONFIG.business.contactEmail.trim();
-  const phone = CONFIG.business.phone.trim();
   const endpoint = CONFIG.business.formEndpoint.trim();
   const hint = document.querySelector("#contact-hint");
   if (!hint) return;
 
-  const bits = [];
-  if (endpoint) {
-    bits.push("Quote requests are sent through the shop form.");
-  } else {
-    bits.push("Online file upload is not connected yet. Use Copy Quote Summary or Open in Email, and attach the .stl file.");
+  hint.textContent = endpoint
+    ? "Quote requests are sent through the shop form."
+    : "Online file upload is not connected yet. Use Copy Quote Summary or Open in Email, and attach the .stl file.";
+}
+
+function updateFooterContact() {
+  const email = CONFIG.business.contactEmail.trim();
+  const phone = CONFIG.business.phone.trim();
+  const emailEl = document.querySelector("#footer-email");
+  const phoneEl = document.querySelector("#footer-phone");
+
+  if (emailEl) {
+    if (email) {
+      emailEl.hidden = false;
+      emailEl.replaceChildren();
+      const link = document.createElement("a");
+      link.href = `mailto:${email}`;
+      link.textContent = email;
+      emailEl.append("Email: ", link);
+    } else {
+      emailEl.hidden = true;
+      emailEl.textContent = "";
+    }
   }
-  if (email) bits.push(`Email: ${email}.`);
-  if (phone) bits.push(`Phone: ${phone}.`);
-  hint.textContent = bits.join(" ");
+
+  if (phoneEl) {
+    if (phone) {
+      phoneEl.hidden = false;
+      phoneEl.replaceChildren();
+      const link = document.createElement("a");
+      link.href = `tel:${phone}`;
+      link.textContent = phone;
+      phoneEl.append("Phone: ", link);
+    } else {
+      phoneEl.hidden = true;
+      phoneEl.textContent = "";
+    }
+  }
 }
 
 function setDropzoneState(stateClass) {

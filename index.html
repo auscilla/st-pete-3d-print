@@ -10,7 +10,7 @@
     />
     <link rel="canonical" href="https://stpete3dprint.com/" />
     <meta name="robots" content="index, follow" />
-    <meta name="theme-color" content="#0E2235" />
+    <meta name="theme-color" content="#FFFFFF" />
     <link rel="icon" type="image/png" href="images/favicon-64.png" />
     <link rel="apple-touch-icon" href="images/apple-touch-icon.png" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
@@ -193,12 +193,10 @@
           </span>
         </a>
         <nav class="nav" aria-label="Primary">
-          <a href="#quote">Instant quote</a>
-          <a href="#maker">Meet the maker</a>
-          <a href="#scope">Can / can’t</a>
-          <a href="#specs">Printer specs</a>
-          <a href="#faq">FAQ</a>
-          <a class="btn btn-primary" href="#quote">Upload STL</a>
+          <a href="#maker">Who I Am</a>
+          <a href="#scope">What We Can &amp; Can't Do</a>
+          <a href="#faq">FAQs</a>
+          <a class="btn btn-primary" href="#quote">Quote</a>
         </nav>
       </div>
     </header>
@@ -240,7 +238,7 @@
                 <path d="M18 40 32 32l14 8-14 8z" fill="#14919B"/>
                 <path d="M18 40 32 48v8L18 48z" fill="#0D7C7B"/>
                 <path d="M46 40 32 48v8l14-8z" fill="#0A6463"/>
-                <path d="M32 22v10" stroke="#0E2235" stroke-width="2.4" stroke-linecap="round"/>
+                <path d="M32 22v10" stroke="#18181B" stroke-width="2.4" stroke-linecap="round"/>
               </svg>
               <strong id="dropzone-title">Drag and drop an STL here</strong>
               <span id="dropzone-subtitle">or tap to choose a file</span>
@@ -370,7 +368,7 @@
               src="images/bambu-p2s-ams.webp"
               width="1152"
               height="864"
-              alt="Aaron’s Bambu Lab P2S with a 4-spool AMS 2 Pro on top, loaded with teal, coral, sandstone, and navy filament."
+              alt="Aaron’s Bambu Lab P2S with a 4-spool AMS 2 Pro on top, loaded with teal, coral, light, and dark filament."
             />
             <figcaption>Bambu Lab P2S + AMS 2 Pro · 256 × 256 × 256 mm</figcaption>
           </figure>
@@ -449,7 +447,7 @@
       </section>
 
       <section class="section wrap" id="faq" aria-labelledby="faq-title">
-        <h2 id="faq-title">Local rush-print FAQ</h2>
+        <h2 id="faq-title">FAQs</h2>
         <div class="faq">
           <details open>
             <summary>Is St. Pete 3D Print for large production runs?</summary>
@@ -483,8 +481,8 @@
       </section>
     </main>
 
-    <footer class="site-footer wrap">
-      <div class="footer-grid two-col">
+    <footer class="site-footer">
+      <div class="wrap footer-grid two-col">
         <div class="footer-brand">
           <img class="brand-mark" src="images/pelican-logo.webp" width="46" height="46" alt="" />
           <p>
@@ -492,11 +490,13 @@
             Small rush FDM jobs for St. Petersburg, FL, Pinellas County, and Tampa Bay.
           </p>
         </div>
-        <p>
-          Operated locally by Type AA, LLC. Pickup and drop-off details are confirmed when a request is accepted.
-          <br />
-          © <span id="year">2026</span> St. Pete 3D Print
-        </p>
+        <div class="footer-contact">
+          <p>Service area: St. Petersburg, FL, Pinellas County, and Tampa Bay.</p>
+          <p>Operated locally by Type AA, LLC.</p>
+          <p id="footer-email" hidden></p>
+          <p id="footer-phone" hidden></p>
+          <p>© <span id="year">2026</span> St. Pete 3D Print</p>
+        </div>
       </div>
     </footer>
 

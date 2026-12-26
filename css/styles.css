@@ -1,20 +1,24 @@
 :root {
-  --paper: #fbf6ee;
-  --sand: #f3ead8;
-  --ink: #0e2235;
-  --muted: #4d5d6b;
-  --navy: #0e2235;
-  --teal: #0d7c7b;
-  --teal-2: #14919b;
-  --coral: #e85d3f;
-  --tangerine: #f4a261;
-  --ok: #0f6b4c;
-  --ok-bg: #e5f6ee;
-  --warn: #9a4d12;
-  --warn-bg: #fff1de;
-  --bad: #9b2c2c;
-  --bad-bg: #fde8e6;
-  --shadow: 0 18px 40px rgba(14, 34, 53, 0.12);
+  --paper: #ffffff;
+  --sand: #f3f6f7;
+  --surface: #f7fafa;
+  --ink: #18181b;
+  --muted: #52525b;
+  --charcoal: #27272a;
+  --teal: #0d9488;
+  --teal-2: #0891b2;
+  --teal-3: #14b8a6;
+  --coral: #f97316;
+  --tangerine: #ff6b4a;
+  --sun: #facc15;
+  --amber: #f59e0b;
+  --ok: #0f766e;
+  --ok-bg: #e6f7f4;
+  --warn: #b45309;
+  --warn-bg: #fff7e6;
+  --bad: #b91c1c;
+  --bad-bg: #fdecec;
+  --shadow: 0 18px 40px rgba(24, 24, 27, 0.1);
   --radius: 22px;
   --font: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
   --display: "Bricolage Grotesque", "Plus Jakarta Sans", "Segoe UI", sans-serif;
@@ -36,9 +40,9 @@ body {
   font-family: var(--font);
   color: var(--ink);
   background:
-    radial-gradient(circle at 12% 0%, rgba(244, 162, 97, 0.28), transparent 32%),
-    radial-gradient(circle at 90% 8%, rgba(20, 145, 155, 0.16), transparent 28%),
-    linear-gradient(180deg, var(--paper) 0%, var(--sand) 100%);
+    radial-gradient(circle at 12% 0%, rgba(249, 115, 22, 0.1), transparent 32%),
+    radial-gradient(circle at 90% 8%, rgba(13, 148, 136, 0.1), transparent 28%),
+    linear-gradient(180deg, var(--paper) 0%, var(--surface) 100%);
   line-height: 1.55;
 }
 
@@ -54,8 +58,8 @@ a {
 .skip-link {
   position: absolute;
   left: 12px;
-  top: -40px;
-  background: var(--navy);
+  top: -64px;
+  background: var(--charcoal);
   color: white;
   padding: 8px 12px;
   z-index: 20;
@@ -74,10 +78,10 @@ a {
   position: sticky;
   top: 0;
   z-index: 10;
-  background: rgba(14, 34, 53, 0.96);
-  color: #fbf6ee;
+  background: rgba(255, 255, 255, 0.96);
+  color: var(--ink);
   backdrop-filter: blur(12px);
-  border-bottom: 3px solid var(--coral);
+  border-bottom: 3px solid var(--teal);
 }
 
 .header-inner {
@@ -103,7 +107,7 @@ a {
   object-fit: cover;
   border-radius: 12px;
   background: var(--paper);
-  box-shadow: 0 0 0 2px rgba(251, 246, 238, 0.35);
+  box-shadow: 0 0 0 2px #e4e4e7;
 }
 
 .wordmark {
@@ -133,7 +137,7 @@ a {
 }
 
 .nav a {
-  color: #f3ead8;
+  color: var(--charcoal);
   text-decoration: none;
   font-size: 0.95rem;
   font-weight: 600;
@@ -141,7 +145,13 @@ a {
 
 .nav a:hover,
 .nav a:focus-visible {
-  color: white;
+  color: var(--teal);
+}
+
+.nav a.btn-primary,
+.nav a.btn-primary:hover,
+.nav a.btn-primary:focus-visible {
+  color: #ffffff;
 }
 
 .btn {
@@ -162,12 +172,12 @@ a {
 .btn-primary {
   background: var(--coral);
   color: white;
-  box-shadow: 0 8px 18px rgba(232, 93, 63, 0.28);
+  box-shadow: 0 8px 18px rgba(249, 115, 22, 0.28);
 }
 
 .btn-primary:hover,
 .btn-primary:focus-visible {
-  background: #d14b30;
+  background: #ea580c;
 }
 
 .btn-secondary {
@@ -188,8 +198,8 @@ a {
   min-height: min(94vh, 900px);
   padding: 34px 0 260px;
   background:
-    linear-gradient(180deg, rgba(251, 246, 238, 0.95) 0%, rgba(251, 246, 238, 0.8) 32%, rgba(251, 246, 238, 0.22) 58%, rgba(243, 234, 216, 0.04) 100%),
-    linear-gradient(90deg, rgba(251, 246, 238, 0.5) 0%, rgba(251, 246, 238, 0.08) 24%, rgba(251, 246, 238, 0.08) 76%, rgba(251, 246, 238, 0.46) 100%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.78) 32%, rgba(255, 255, 255, 0.18) 58%, rgba(255, 255, 255, 0) 100%),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.08) 24%, rgba(255, 255, 255, 0.08) 76%, rgba(255, 255, 255, 0.5) 100%),
     url("../images/stpete-landmarks-bg.webp") center bottom / cover no-repeat;
 }
 
@@ -283,7 +293,7 @@ h3 {
 
 .hero-points li {
   padding: 12px 14px 12px 16px;
-  background: rgba(251, 246, 238, 0.92);
+  background: rgba(255, 255, 255, 0.94);
   border-radius: 14px;
   box-shadow: var(--shadow);
   border-left: 5px solid var(--teal);
@@ -311,8 +321,8 @@ h3 {
   position: absolute;
   inset: 0;
   background-image:
-    linear-gradient(rgba(13, 124, 123, 0.08) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(13, 124, 123, 0.08) 1px, transparent 1px);
+    linear-gradient(rgba(13, 148, 136, 0.1) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(13, 148, 136, 0.1) 1px, transparent 1px);
   background-size: 18px 18px;
   pointer-events: none;
 }
@@ -339,7 +349,7 @@ h3 {
   background: repeating-linear-gradient(
     90deg,
     var(--coral) 0 18px,
-    var(--tangerine) 18px 28px,
+    var(--sun) 18px 28px,
     var(--teal) 28px 46px
   );
 }
@@ -349,7 +359,7 @@ h3 {
   border-radius: 18px;
   padding: 22px 16px;
   text-align: center;
-  background: rgba(20, 145, 155, 0.08);
+  background: rgba(13, 148, 136, 0.08);
   cursor: pointer;
   min-height: 148px;
   display: grid;
@@ -365,21 +375,21 @@ h3 {
 .dropzone.is-dragover,
 .dropzone:focus-visible {
   border-color: var(--coral);
-  background: rgba(232, 93, 63, 0.1);
-  outline: 3px solid rgba(232, 93, 63, 0.22);
+  background: rgba(249, 115, 22, 0.1);
+  outline: 3px solid rgba(249, 115, 22, 0.22);
 }
 
 .dropzone.is-parsed {
   border-style: solid;
   border-color: var(--teal);
-  background: rgba(13, 124, 123, 0.12);
+  background: rgba(13, 148, 136, 0.12);
 }
 
 .dropzone.is-oversize,
 .dropzone.is-error {
   border-style: solid;
   border-color: var(--coral);
-  background: rgba(232, 93, 63, 0.1);
+  background: rgba(249, 115, 22, 0.1);
 }
 
 .dropzone strong {
@@ -466,7 +476,7 @@ input,
 select,
 textarea {
   width: 100%;
-  border: 1px solid #e2d3bb;
+  border: 1px solid #d4d4d8;
   border-radius: 12px;
   padding: 12px;
   min-height: 44px;
@@ -481,14 +491,14 @@ textarea {
 }
 
 .breakdown {
-  background: var(--navy);
-  color: #fbf6ee;
+  background: var(--charcoal);
+  color: #ffffff;
   border-radius: 18px;
   padding: 16px;
 }
 
 .breakdown dt {
-  color: #f4a261;
+  color: var(--sun);
   font-size: 0.82rem;
   font-weight: 700;
 }
@@ -501,7 +511,7 @@ textarea {
 
 .total-row dd {
   font-size: 1.6rem;
-  color: #f4a261;
+  color: var(--sun);
 }
 
 .badge {
@@ -615,8 +625,15 @@ textarea {
 }
 
 .site-footer {
+  margin-top: 12px;
   padding: 28px 0 40px;
-  color: var(--muted);
+  background: var(--charcoal);
+  color: #d4d4d8;
+}
+
+.site-footer .wrap,
+.site-footer.wrap {
+  width: min(1120px, calc(100% - 32px));
 }
 
 .footer-brand {
@@ -625,9 +642,19 @@ textarea {
   align-items: center;
 }
 
-.site-footer strong {
-  color: var(--ink);
+.site-footer strong,
+.site-footer a {
+  color: #ffffff;
   font-family: var(--display);
+}
+
+.site-footer a {
+  font-family: var(--font);
+}
+
+.footer-contact {
+  display: grid;
+  gap: 6px;
 }
 
 .visually-hidden {
@@ -644,7 +671,7 @@ textarea {
     padding-top: 16px;
     padding-bottom: 28px;
     background:
-      linear-gradient(180deg, rgba(251, 246, 238, 0.96) 0%, rgba(251, 246, 238, 0.9) 100%);
+      linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(247, 250, 250, 0.96) 100%);
   }
 
   .hero-copy {
@@ -680,16 +707,39 @@ textarea {
 
   .header-inner {
     min-height: 0;
-    padding: 8px 0;
+    padding: 8px 0 10px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .brand {
+    width: auto;
+    flex: 1 1 auto;
+  }
+
+  .wordmark-name {
+    white-space: nowrap;
+    font-size: 1.05rem;
   }
 
   .nav {
-    width: auto;
-    margin-left: auto;
+    width: 100%;
+    margin-left: 0;
+    gap: 6px 10px;
+    justify-content: space-between;
   }
 
   .nav a:not(.btn) {
-    display: none;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 0.78rem;
+    white-space: nowrap;
+  }
+
+  .nav .btn {
+    min-height: 44px;
+    padding: 8px 14px;
   }
 
   .wordmark-kicker {
@@ -702,6 +752,6 @@ textarea {
   #scope,
   #specs,
   #faq {
-    scroll-margin-top: 76px;
+    scroll-margin-top: 124px;
   }
 }
