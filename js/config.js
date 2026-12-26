@@ -17,7 +17,8 @@
 export const CONFIG = {
   business: {
     name: "St. Pete 3D Print",
-    legalName: "St. Pete 3D Print",
+    legalName: "Type AA, LLC",
+    makerName: "Aaron Uscilla",
     url: "https://stpete3dprint.com/",
     tagline: "Small, fast-turnaround rush 3D printing in St. Petersburg, FL",
     serviceArea: "St. Petersburg, FL, Pinellas County, and Tampa Bay",

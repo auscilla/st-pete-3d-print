@@ -3,7 +3,7 @@
  */
 
 import { CONFIG } from "./config.js";
-import { formatCm3, formatGrams, formatMm, formatUsd } from "./pricing.js";
+import { formatCm3, formatGrams, formatMm } from "./pricing.js";
 
 export function buildQuoteSummary({
   filename,
@@ -50,9 +50,9 @@ export function buildQuoteSummary({
       `Material: ${quote.material.name}`,
       `Preset: ${quote.preset.name} (effective fill ${Math.round(quote.preset.effectiveFillFactor * 100)}%)`,
       `Estimated filament: ${formatGrams(quote.weightGrams)}`,
-      `Material cost: ${formatUsd(quote.materialCost)}`,
-      `Markup (${quote.markupPercent}%): ${formatUsd(quote.markupAmount)}`,
-      `Instant quote total: ${formatUsd(quote.totalQuote)}`,
+      `Material cost: ${quote.display.materialCostFormatted}`,
+      `Markup (${quote.markupPercent}%): ${quote.display.markupAmountFormatted}`,
+      `Instant quote total: ${quote.display.totalQuoteFormatted}`,
     );
   } else if (fitResult && !fitResult.fits) {
     lines.push("", "Instant quote: unavailable because the part exceeds the 256 × 256 × 256 mm P2S build volume.");

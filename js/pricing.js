@@ -6,6 +6,11 @@
  *   materialCost       = (weightGrams / 1000) * costPerKg
  *   markupAmount       = materialCost * (markupPercent / 100)
  *   totalQuote         = materialCost + markupAmount
+ *
+ * Display cents stay internally consistent:
+ *   totalCents    = Math.round(rawTotal * 100)
+ *   materialCents = Math.round(rawMaterialCost * 100)
+ *   markupCents   = totalCents - materialCents
  */
 
 import {
@@ -42,6 +47,7 @@ export function calculateQuote({
   const materialCost = (weightGrams / 1000) * material.costPerKg;
   const markupAmount = materialCost * (markupPercent / 100);
   const totalQuote = materialCost + markupAmount;
+  const display = buildDisplayMoney(materialCost, markupAmount, totalQuote);
 
   return {
     meshVolumeCm3,
@@ -57,14 +63,36 @@ export function calculateQuote({
     markupAmount,
     priceMultiplier,
     totalQuote,
+    display,
   };
+}
+
+export function buildDisplayMoney(materialCost, markupAmount, totalQuote) {
+  const totalCents = Math.round(totalQuote * 100);
+  const materialCents = Math.round(materialCost * 100);
+  const markupCents = totalCents - materialCents;
+  return {
+    materialCost,
+    markupAmount,
+    totalQuote,
+    materialCents,
+    markupCents,
+    totalCents,
+    materialCostFormatted: formatUsdFromCents(materialCents),
+    markupAmountFormatted: formatUsdFromCents(markupCents),
+    totalQuoteFormatted: formatUsdFromCents(totalCents),
+  };
+}
+
+export function formatUsdFromCents(cents) {
+  if (!Number.isFinite(cents)) return "—";
+  const sign = cents < 0 ? "-" : "";
+  return `${sign}$${(Math.abs(cents) / 100).toFixed(2)}`;
 }
 
 export function formatUsd(amount) {
   if (!Number.isFinite(amount)) return "—";
-  const abs = Math.abs(amount);
-  const digits = abs > 0 && abs < 0.01 ? 4 : 2;
-  return `$${amount.toFixed(digits)}`;
+  return formatUsdFromCents(Math.round(amount * 100));
 }
 
 export function formatGrams(grams) {

@@ -6,29 +6,44 @@
     <title>St. Pete 3D Print | Rush 3D Printing in St. Petersburg, FL</title>
     <meta
       name="description"
-      content="Small, fast-turnaround rush 3D printing in St. Petersburg, FL, Pinellas County, and Tampa Bay. Instant STL quote for one-off parts up to 256 × 256 × 256 mm. Not a bulk production shop."
+      content="Small, fast-turnaround rush 3D printing in St. Petersburg, FL from local maker Aaron Uscilla. Instant STL quotes for one-off parts up to 256 × 256 × 256 mm. Not a bulk production shop."
     />
     <link rel="canonical" href="https://stpete3dprint.com/" />
     <meta name="robots" content="index, follow" />
-    <meta name="theme-color" content="#17202b" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#0E2235" />
+    <link rel="icon" type="image/png" href="images/favicon-64.png" />
+    <link rel="apple-touch-icon" href="images/apple-touch-icon.png" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="St. Pete 3D Print" />
     <meta property="og:title" content="St. Pete 3D Print | Rush 3D Printing in St. Petersburg, FL" />
     <meta
       property="og:description"
-      content="Instant STL quotes for small rush 3D printing jobs in St. Petersburg, Pinellas County, and Tampa Bay. Built for one-offs, not large production runs."
+      content="A neighborhood workshop for small rush 3D prints in St. Petersburg, Pinellas County, and Tampa Bay. One-offs, not factory runs."
     />
     <meta property="og:url" content="https://stpete3dprint.com/" />
     <meta property="og:locale" content="en_US" />
+    <meta property="og:image" content="https://stpete3dprint.com/images/og-image.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="3D-printed St. Pete Pier, Vinoy, and waterfront skyline for St. Pete 3D Print" />
 
-    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="St. Pete 3D Print | Rush 3D Printing in St. Petersburg, FL" />
     <meta
       name="twitter:description"
-      content="Small, fast-turnaround rush 3D printing in St. Petersburg, FL. Upload an STL for an instant material quote."
+      content="Small rush 3D printing in St. Pete. Upload an STL for an instant material quote."
     />
+    <meta name="twitter:image" content="https://stpete3dprint.com/images/og-image.jpg" />
 
     <link rel="stylesheet" href="css/styles.css" />
 
@@ -40,8 +55,13 @@
             "@type": "LocalBusiness",
             "@id": "https://stpete3dprint.com/#business",
             "name": "St. Pete 3D Print",
+            "legalName": "Type AA, LLC",
             "url": "https://stpete3dprint.com/",
-            "description": "Small, fast-turnaround rush 3D printing for St. Petersburg, FL, Pinellas County, and Tampa Bay. One-off parts and prototypes within a 256 × 256 × 256 mm build volume. Not a bulk production service.",
+            "description": "Small, fast-turnaround rush 3D printing for St. Petersburg, FL, Pinellas County, and Tampa Bay, operated locally by Type AA, LLC. One-off parts and prototypes within a 256 × 256 × 256 mm build volume. Not a bulk production service.",
+            "founder": {
+              "@type": "Person",
+              "name": "Aaron Uscilla"
+            },
             "areaServed": [
               {
                 "@type": "City",
@@ -166,11 +186,15 @@
     <header class="site-header">
       <div class="wrap header-inner">
         <a class="brand" href="#top">
-          <span class="brand-mark" aria-hidden="true">3D</span>
-          St. Pete 3D Print
+          <img class="brand-mark" src="images/pelican-logo.webp" width="46" height="46" alt="" />
+          <span class="wordmark">
+            <span class="wordmark-kicker">Sunshine City workshop</span>
+            <span class="wordmark-name">St. Pete 3D Print</span>
+          </span>
         </a>
         <nav class="nav" aria-label="Primary">
           <a href="#quote">Instant quote</a>
+          <a href="#maker">Meet the maker</a>
           <a href="#scope">Can / can’t</a>
           <a href="#specs">Printer specs</a>
           <a href="#faq">FAQ</a>
@@ -180,26 +204,28 @@
     </header>
 
     <main id="top">
-      <section class="hero wrap" aria-labelledby="hero-title">
-        <div class="hero-grid">
-          <div>
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="wrap hero-grid">
+          <div class="hero-copy">
             <p class="eyebrow">St. Petersburg, FL · Pinellas County · Tampa Bay</p>
-            <h1 id="hero-title">Small rush 3D printing jobs. Fast local turnaround.</h1>
+            <h1 id="hero-title">Small rush prints. Fast, local, no factory runs.</h1>
             <p class="lede">
-              St. Pete 3D Print is built for <strong>small, fast-turnaround rush 3D printing in St. Petersburg, FL</strong>
-              — one-offs, prototypes, and replacement parts. This is not a shop for big jobs or large production runs.
+              I’m Aaron, a St. Pete maker with a Bambu Lab P2S on the bench. This shop is for
+              <strong>small, fast-turnaround rush 3D printing jobs</strong> — a snapped clip, a fit-check prototype,
+              a one-off bracket. It is <strong>not</strong> for big jobs or bulk production.
             </p>
             <ul class="hero-points">
-              <li>Instant in-browser STL quote for parts that fit <strong>256 × 256 × 256 mm</strong>.</li>
-              <li>Bambu Lab P2S with AMS: up to 4 colors, enclosed CoreXY, hardened 0.4 mm nozzle.</li>
-              <li>Transparent pricing: estimated filament cost + 150% markup, shown before you send a rush request.</li>
+              <li>Drop an STL and get a real quote for parts that fit <strong>256 × 256 × 256 mm</strong>.</li>
+              <li>P2S with AMS: up to 4 colors, enclosed CoreXY, hardened 0.4 mm nozzle.</li>
+              <li>Price is filament cost plus 150% markup. You’ll see the math before you send a request.</li>
             </ul>
             <a class="btn btn-primary" href="#quote">Get an instant STL quote</a>
           </div>
 
           <aside class="hero-card" id="quote" aria-labelledby="quote-title">
+            <div class="layer-bar" aria-hidden="true"></div>
             <h2 id="quote-title">Instant STL quote</h2>
-            <p class="hint">Drop a binary or ASCII <code>.stl</code>. Parsing stays in your browser.</p>
+            <p class="hint">Drop a binary or ASCII <code>.stl</code>. The file stays in your browser.</p>
             <div
               class="dropzone"
               id="dropzone"
@@ -208,19 +234,36 @@
               aria-controls="stl-file"
               aria-label="Upload an STL file"
             >
-              <strong>Drag and drop an STL here</strong>
-              <span>or click to choose a file</span>
+              <svg class="dropzone-icon" viewBox="0 0 64 64" aria-hidden="true">
+                <circle cx="32" cy="18" r="8" fill="#E85D3F"/>
+                <path d="M32 8v4M20 12l3 4M44 12l-3 4" stroke="#F4A261" stroke-width="2.4" stroke-linecap="round"/>
+                <path d="M18 40 32 32l14 8-14 8z" fill="#14919B"/>
+                <path d="M18 40 32 48v8L18 48z" fill="#0D7C7B"/>
+                <path d="M46 40 32 48v8l14-8z" fill="#0A6463"/>
+                <path d="M32 22v10" stroke="#0E2235" stroke-width="2.4" stroke-linecap="round"/>
+              </svg>
+              <strong id="dropzone-title">Drag and drop an STL here</strong>
+              <span id="dropzone-subtitle">or tap to choose a file</span>
             </div>
             <input class="visually-hidden" id="stl-file" type="file" accept=".stl,model/stl" />
             <p class="file-meta" id="file-meta">No file selected.</p>
             <p class="error-banner" id="parse-error" hidden></p>
             <p class="fine-print" id="ams-note"></p>
           </aside>
+          <figure class="hero-scene-mobile">
+            <img
+              src="images/stpete-landmarks-bg.webp"
+              width="1280"
+              height="720"
+              alt="3D-printed St. Pete Pier, pink Vinoy, palm trees, and waterfront skyline"
+            />
+          </figure>
         </div>
       </section>
 
       <section class="section wrap" aria-labelledby="breakdown-title">
         <div class="quote-shell" id="quote-results" hidden>
+          <div class="layer-bar" aria-hidden="true"></div>
           <h2 id="breakdown-title">Quote breakdown</h2>
           <p class="hint">Weight is estimated from mesh volume × the preset’s effective fill factor × material density. This is a material quote, not a sliced toolpath.</p>
           <div class="quote-grid">
@@ -303,9 +346,40 @@
         </div>
       </section>
 
+      <section class="section wrap" id="maker" aria-labelledby="maker-title">
+        <h2 id="maker-title">Meet the Maker &amp; the Machine</h2>
+        <p class="lede">A neighborhood printer, not a catalog warehouse. Here’s who is actually running the jobs.</p>
+        <div class="maker-grid">
+          <article class="maker-card">
+            <h3>Aaron Uscilla, St. Pete maker</h3>
+            <p>
+              I’m Aaron Uscilla, a local maker in St. Petersburg, FL. Most days this Bambu Lab P2S with AMS is busy
+              printing parts and hardware for
+              <a href="https://homebrewhive.com/">Homebrew Hive</a>, my Game Boy homebrew kiosk project.
+            </p>
+            <p>
+              The printer is mainly for Homebrew Hive. When there’s room on the bed, I also take on small rush 3D printing
+              jobs and sell printed parts locally through my main Florida LLC, <strong>Type AA, LLC</strong>.
+            </p>
+            <p>
+              If you’ve got a small part that needs to exist this week, send the STL. If you need a factory run, I’m the wrong shop.
+            </p>
+          </article>
+          <figure class="maker-art">
+            <img
+              src="images/bambu-p2s-ams.webp"
+              width="1152"
+              height="864"
+              alt="Aaron’s Bambu Lab P2S with a 4-spool AMS 2 Pro on top, loaded with teal, coral, sandstone, and navy filament."
+            />
+            <figcaption>Bambu Lab P2S + AMS 2 Pro · 256 × 256 × 256 mm</figcaption>
+          </figure>
+        </div>
+      </section>
+
       <section class="section wrap" id="scope" aria-labelledby="scope-title">
         <h2 id="scope-title">What we can do / what we can’t do</h2>
-        <p class="lede">Plain limits up front. Small rush work in St. Petersburg and Pinellas County is the whole point of this shop.</p>
+        <p class="lede">Straight talk. Small rush work around St. Pete and Pinellas is the whole point.</p>
         <div class="two-col">
           <article class="panel can">
             <h3>What we can do</h3>
@@ -333,7 +407,7 @@
 
       <section class="section wrap" id="specs" aria-labelledby="specs-title">
         <h2 id="specs-title">Printer and material specs</h2>
-        <p class="lede">Grounded in the Bambu Lab P2S with AMS used for these rush jobs. No inflated capabilities.</p>
+        <p class="lede">The machine on the bench is a Bambu Lab P2S with AMS. These are the real limits.</p>
         <div class="spec-grid">
           <article class="spec-card">
             <h3>Build volume</h3>
@@ -357,7 +431,7 @@
           </article>
           <article class="spec-card">
             <h3>AMS multi-color</h3>
-            <p>Bambu AMS 2 Pro: 4-spool multi-color / multi-material with active filament drying. Copy stays with standard 4-color AMS capability.</p>
+            <p>Bambu AMS 2 Pro: 4-spool multi-color / multi-material with active filament drying.</p>
           </article>
           <article class="spec-card">
             <h3>Filaments</h3>
@@ -411,12 +485,15 @@
 
     <footer class="site-footer wrap">
       <div class="footer-grid two-col">
+        <div class="footer-brand">
+          <img class="brand-mark" src="images/pelican-logo.webp" width="46" height="46" alt="" />
+          <p>
+            <strong>St. Pete 3D Print</strong><br />
+            Small rush FDM jobs for St. Petersburg, FL, Pinellas County, and Tampa Bay.
+          </p>
+        </div>
         <p>
-          <strong>St. Pete 3D Print</strong><br />
-          Small rush FDM jobs for St. Petersburg, FL, Pinellas County, and Tampa Bay.
-        </p>
-        <p>
-          Rush FDM printing for small local jobs. Pickup and drop-off details are confirmed when a request is accepted.
+          Operated locally by Type AA, LLC. Pickup and drop-off details are confirmed when a request is accepted.
           <br />
           © <span id="year">2026</span> St. Pete 3D Print
         </p>

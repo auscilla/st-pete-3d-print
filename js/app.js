@@ -1,6 +1,6 @@
 import { CONFIG } from "./config.js";
 import { checkBuildVolumeFit } from "./fit-check.js";
-import { calculateQuote, formatCm3, formatGrams, formatMm, formatUsd } from "./pricing.js";
+import { calculateQuote, formatCm3, formatGrams, formatMm } from "./pricing.js";
 import { buildMailtoUrl, buildQuoteSummary } from "./quote-summary.js";
 import { parseStl, StlParseError } from "./stl-parser.js";
 
@@ -13,6 +13,8 @@ const state = {
 
 const els = {
   dropzone: document.querySelector("#dropzone"),
+  dropzoneTitle: document.querySelector("#dropzone-title"),
+  dropzoneSubtitle: document.querySelector("#dropzone-subtitle"),
   fileInput: document.querySelector("#stl-file"),
   fileMeta: document.querySelector("#file-meta"),
   parseError: document.querySelector("#parse-error"),
@@ -123,15 +125,19 @@ async function handleFile(file) {
   els.fileMeta.textContent = `${name} · ${formatBytes(file.size)}`;
   setFormStatus("");
 
+  setDropzoneState("");
   if (!name.toLowerCase().endsWith(".stl")) {
+    setDropzoneState("is-error");
     showError("Please upload a .stl file. Other formats are not supported by this instant quote tool.");
     return;
   }
   if (file.size === 0) {
+    setDropzoneState("is-error");
     showError("This file is empty. Upload a binary or ASCII .stl mesh with triangle data.");
     return;
   }
   if (file.size > CONFIG.quote.maxFileBytes) {
+    setDropzoneState("is-error");
     showError(
       `This STL is ${formatBytes(file.size)}, which is larger than the ${formatBytes(CONFIG.quote.maxFileBytes)} browser limit. Export a lighter mesh or split the part.`,
     );
@@ -146,12 +152,14 @@ async function handleFile(file) {
     state.fitResult = fitResult;
     refreshQuote();
     els.results.hidden = false;
+    setDropzoneState(fitResult.fits ? "is-parsed" : "is-oversize");
     document.querySelector("#quote-results")?.scrollIntoView({ behavior: "smooth", block: "start" });
   } catch (error) {
     const message =
       error instanceof StlParseError
         ? error.message
         : "Could not read this STL. The file may be corrupt or incomplete.";
+    setDropzoneState("is-error");
     showError(message);
   }
 }
@@ -174,9 +182,9 @@ function refreshQuote() {
   els.presetOut.textContent = `${quote.preset.name} · ${Math.round(quote.preset.effectiveFillFactor * 100)}% effective fill`;
   if (state.fitResult.fits) {
     els.weight.textContent = formatGrams(quote.weightGrams);
-    els.materialCost.textContent = formatUsd(quote.materialCost);
-    els.markup.textContent = `${formatUsd(quote.markupAmount)} (${quote.markupPercent}%)`;
-    els.total.textContent = formatUsd(quote.totalQuote);
+    els.materialCost.textContent = quote.display.materialCostFormatted;
+    els.markup.textContent = `${quote.display.markupAmountFormatted} (${quote.markupPercent}%)`;
+    els.total.textContent = quote.display.totalQuoteFormatted;
   } else {
     els.weight.textContent = "Unavailable";
     els.materialCost.textContent = "Unavailable";
@@ -330,6 +338,26 @@ function updateContactHints() {
   if (email) bits.push(`Email: ${email}.`);
   if (phone) bits.push(`Phone: ${phone}.`);
   hint.textContent = bits.join(" ");
+}
+
+function setDropzoneState(stateClass) {
+  els.dropzone.classList.remove("is-parsed", "is-oversize", "is-error");
+  if (stateClass) els.dropzone.classList.add(stateClass);
+
+  if (!els.dropzoneTitle || !els.dropzoneSubtitle) return;
+  if (stateClass === "is-parsed") {
+    els.dropzoneTitle.textContent = "STL parsed — quote ready";
+    els.dropzoneSubtitle.textContent = "Drop another file to replace it";
+  } else if (stateClass === "is-oversize") {
+    els.dropzoneTitle.textContent = "This part is too big for the P2S";
+    els.dropzoneSubtitle.textContent = "Max 256 × 256 × 256 mm, even after rotation";
+  } else if (stateClass === "is-error") {
+    els.dropzoneTitle.textContent = "Couldn’t read that file";
+    els.dropzoneSubtitle.textContent = "Try a binary or ASCII .stl";
+  } else {
+    els.dropzoneTitle.textContent = "Drag and drop an STL here";
+    els.dropzoneSubtitle.textContent = "or tap to choose a file";
+  }
 }
 
 function showError(message) {

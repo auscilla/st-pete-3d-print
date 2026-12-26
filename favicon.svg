@@ -1,6 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="St. Pete 3D Print">
-  <rect width="64" height="64" rx="14" fill="#17202b"/>
-  <path d="M14 40 L32 14 L50 40 Z" fill="#fb923c"/>
-  <path d="M20 40 H44 V50 H20 Z" fill="#c2410c"/>
-  <circle cx="32" cy="32" r="4" fill="#fff7ed"/>
+  <rect width="64" height="64" rx="16" fill="#0E2235"/>
+  <g fill="none" stroke="#F4A261" stroke-width="2.2" stroke-linecap="round">
+    <path d="M32 8v6"/>
+    <path d="M18 13.5l3.4 4.8"/>
+    <path d="M46 13.5l-3.4 4.8"/>
+    <path d="M10.5 24.5l5.6 2.2"/>
+    <path d="M53.5 24.5l-5.6 2.2"/>
+  </g>
+  <circle cx="32" cy="24" r="8.5" fill="#E85D3F"/>
+  <path d="M14 40.5 32 30l18 10.5-18 10.5z" fill="#14919B"/>
+  <path d="M14 40.5 32 51v7L14 47.5z" fill="#0D7C7B"/>
+  <path d="M50 40.5 32 51v7l18-10.5z" fill="#0A6463"/>
+  <path d="M20 39.2h24M22.5 42.4h19M25 45.4h14" stroke="#FBF6EE" stroke-width="1.3" stroke-linecap="round" opacity=".9"/>
 </svg>
