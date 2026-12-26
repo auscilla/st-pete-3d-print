@@ -1,0 +1,86 @@
+/**
+ * Builds the plain-text quote summary attached to the rush-job form.
+ */
+
+import { CONFIG } from "./config.js";
+import { formatCm3, formatGrams, formatMm } from "./pricing.js";
+
+export function buildQuoteSummary({
+  filename,
+  parseResult,
+  fitResult,
+  quote,
+  customer = {},
+  config = CONFIG,
+} = {}) {
+  const lines = [
+    `${config.business.name} — rush quote request`,
+    `Service area: ${config.business.serviceArea}`,
+    "",
+    "Customer",
+    `Name: ${customer.name || "—"}`,
+    `Email: ${customer.email || "—"}`,
+    `Phone: ${customer.phone || "—"}`,
+    `Needed by: ${formatNeededBy(customer.neededBy)}`,
+    `Notes: ${customer.notes || "—"}`,
+    "",
+    "STL",
+    `File: ${filename || "—"}`,
+  ];
+
+  if (parseResult) {
+    const box = parseResult.boundingBox;
+    lines.push(
+      `Format: ${parseResult.format} STL`,
+      `Triangles: ${parseResult.triangleCount}`,
+      `Bounding box: ${formatMm(box.sizeX)} × ${formatMm(box.sizeY)} × ${formatMm(box.sizeZ)}`,
+      `Mesh volume: ${formatCm3(parseResult.volumeCm3)} (${parseResult.volumeMm3.toFixed(2)} mm³)`,
+    );
+  }
+
+  if (fitResult) {
+    lines.push(`Build volume fit: ${fitResult.fits ? "Fits P2S 256 × 256 × 256 mm" : "OVERSIZED — does not fit"}`);
+    lines.push(fitResult.message);
+  }
+
+  if (quote && fitResult?.fits) {
+    lines.push(
+      "",
+      "Instant quote (material + 150% markup)",
+      `Material: ${quote.material.name}`,
+      `Preset: ${quote.preset.name} (effective fill ${Math.round(quote.preset.effectiveFillFactor * 100)}%)`,
+      `Estimated filament: ${formatGrams(quote.weightGrams)}`,
+      `Material cost: ${quote.display.materialCostFormatted}`,
+      `Markup (${quote.markupPercent}%): ${quote.display.markupAmountFormatted}`,
+      `Instant quote total: ${quote.display.totalQuoteFormatted}`,
+    );
+  } else if (fitResult && !fitResult.fits) {
+    lines.push("", "Instant quote: unavailable because the part exceeds the 256 × 256 × 256 mm P2S build volume.");
+  }
+
+  lines.push(
+    "",
+    "Please attach the .stl file to this email until a file-upload backend is connected.",
+  );
+
+  return lines.join("\n");
+}
+
+function formatNeededBy(value) {
+  if (!value) return "—";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value;
+  return date.toLocaleString("en-US", {
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
+}
+
+export function buildMailtoUrl({ email, subject, body }) {
+  if (!email) return "";
+  const params = new URLSearchParams({
+    subject,
+    body,
+  });
+  return `mailto:${encodeURIComponent(email).replace(/%40/g, "@")}?${params.toString()}`;
+}
