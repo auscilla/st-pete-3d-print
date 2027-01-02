@@ -29,20 +29,20 @@ export const CONFIG = {
     metro: "Tampa Bay",
     country: "US",
     /**
-     * Inbox that receives quote requests via mailto: fallback.
-     * Leave blank until a real address is ready — the site will not invent one.
+     * Public inbox shown in the footer and used for the mailto: fallback.
      */
-    contactEmail: "",
+    contactEmail: "aaron@uscilla.com",
     /**
      * Optional public phone number. Leave blank rather than publishing a placeholder.
      */
     phone: "",
     /**
-     * Optional HTTPS endpoint that accepts quote POST bodies (Formspree, Cloudflare
-     * Worker, Supabase Edge Function, etc.). Leave blank until a backend is wired.
-     * When empty, the form uses Copy Quote Summary + mailto: fallback.
+     * GForms AJAX endpoint. No API key. First submission emails an activation link
+     * to contactEmail. Leave blank to use Copy Quote Summary + mailto: fallback.
      */
-    formEndpoint: "",
+    formEndpoint: "https://gforms.org/ajax/aaron@uscilla.com",
+    /** GForms free-tier attachment cap: 10 MB per submission. */
+    formAttachmentMaxBytes: 10 * 1024 * 1024,
   },
 
   printer: {
