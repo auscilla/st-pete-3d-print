@@ -1,12 +1,7 @@
 import { CONFIG } from "./config.js";
 import { checkBuildVolumeFit } from "./fit-check.js";
 import { calculateQuote, formatCm3, formatGrams, formatMm, resolvePromoCode } from "./pricing.js";
-import {
-  buildQuoteSubject,
-  canAttachStl,
-  interpretFormResponse,
-  successStatusMessage,
-} from "./form-delivery.js";
+import { buildZapierFields, postZapierForm, successStatusMessage } from "./form-delivery.js";
 import { buildMailtoUrl, buildQuoteSummary } from "./quote-summary.js";
 import { parseStl, StlParseError } from "./stl-parser.js";
 
@@ -272,14 +267,13 @@ function currentCustomer() {
   };
 }
 
-function currentSummary({ stlAttached = false } = {}) {
+function currentSummary() {
   return buildQuoteSummary({
     filename: state.file?.name,
     parseResult: state.parseResult,
     fitResult: state.fitResult,
     quote: state.quote,
     customer: currentCustomer(),
-    stlAttached,
   });
 }
 
@@ -303,46 +297,26 @@ async function onSubmit(event) {
   if (!els.form.reportValidity()) return;
 
   const endpoint = CONFIG.business.formEndpoint.trim();
-  const attached = canAttachStl(state.file, CONFIG.business.formAttachmentMaxBytes);
-  const summary = currentSummary({ stlAttached: attached });
+  const summary = currentSummary();
 
   if (endpoint) {
     els.submitBtn.disabled = true;
     try {
       const customer = currentCustomer();
-      const payload = new FormData(els.form);
-      payload.set("name", customer.name);
-      payload.set("email", customer.email);
-      payload.set("phone", customer.phone || "—");
-      payload.set("neededBy", customer.neededBy);
-      payload.set("notes", customer.notes || "—");
-      payload.set("promoCode", customer.promoCode || "—");
-      payload.set("quoteSummary", summary);
-      payload.set("filename", state.file.name);
-      payload.set("materialCost", state.quote.display.materialCostFormatted);
-      payload.set(
-        "markup",
-        state.quote.friendPricing
-          ? `${state.quote.display.markupAmountFormatted} (waived)`
-          : `${state.quote.display.markupAmountFormatted} (${state.quote.markupPercent}%)`,
-      );
-      payload.set("instantQuoteTotal", state.quote.display.totalQuoteFormatted);
-      payload.set("_subject", buildQuoteSubject(customer.name));
-      payload.set("_replyto", customer.email);
-      payload.set("_template", "table");
-      payload.set("_url", window.location.href);
-      if (attached) payload.set("stl", state.file, state.file.name);
-      const response = await fetch(endpoint, {
-        method: "POST",
-        headers: { Accept: "application/json" },
-        body: payload,
+      const result = await postZapierForm({
+        endpoint,
+        fields: buildZapierFields({
+          customer,
+          quote: state.quote,
+          parseResult: state.parseResult,
+          filename: state.file.name,
+          quoteSummary: summary,
+        }),
       });
-      const answer = await response.json().catch(() => null);
-      const result = interpretFormResponse(answer);
       if (!result.ok) {
-        throw new Error(result.message || `Form endpoint returned ${response.status}`);
+        throw new Error(`Form endpoint returned ${result.response?.status || "an error"}`);
       }
-      setFormStatus(successStatusMessage({ attached, activation: result.activation }), "ok");
+      setFormStatus(successStatusMessage(customer.email), "ok");
     } catch (error) {
       setFormStatus(
         "The form could not send the request. Copy the quote summary or open it in email, and attach the STL.",
@@ -415,7 +389,7 @@ function updateContactHints() {
 
   if (els.formFinePrint) {
     els.formFinePrint.textContent = endpoint
-      ? "STL files up to 10 MB are attached to the request. Larger files should be emailed after you send the form. Instant quotes can change after a real slice if the mesh needs repair, supports, or multi-color purge."
+      ? "The form sends the quote details and STL filename. Attach the .stl file in a follow-up email. Instant quotes can change after a real slice if the mesh needs repair, supports, or multi-color purge."
       : "Until a backend upload endpoint is connected, attach the .stl file to your email. Instant quotes can change after a real slice if the mesh needs repair, supports, or multi-color purge.";
   }
 }

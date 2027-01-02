@@ -693,8 +693,7 @@ textarea {
   gap: 6px;
 }
 
-.visually-hidden,
-#form-honey {
+.visually-hidden {
   position: absolute;
   width: 1px;
   height: 1px;

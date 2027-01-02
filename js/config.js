@@ -37,12 +37,10 @@ export const CONFIG = {
      */
     phone: "",
     /**
-     * GForms AJAX endpoint. No API key. First submission emails an activation link
-     * to contactEmail. Leave blank to use Copy Quote Summary + mailto: fallback.
+     * Zapier catch hook for rush quote requests. Leave blank to use Copy Quote
+     * Summary + mailto: fallback. The STL binary is not posted; only the filename.
      */
-    formEndpoint: "https://gforms.org/ajax/aaron@uscilla.com",
-    /** GForms free-tier attachment cap: 10 MB per submission. */
-    formAttachmentMaxBytes: 10 * 1024 * 1024,
+    formEndpoint: "https://hooks.zapier.com/hooks/catch/4797279/9vQ7H6fyHnlg18vQ/",
   },
 
   printer: {

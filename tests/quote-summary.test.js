@@ -42,14 +42,13 @@ describe("quote summary pricing copy", () => {
       fitResult,
       quote,
       customer: { promoCode: "AUSTIN" },
-      stlAttached: true,
     });
 
     assert.match(summary, /Instant quote \(friend pricing: material cost only\)/);
     assert.match(summary, /Markup: \$0\.00 \(waived\)/);
     assert.match(summary, /Promo code: AUSTIN/);
     assert.match(summary, /Friend pricing applied: material cost only\./);
-    assert.match(summary, /uploaded \.stl is attached/);
+    assert.match(summary, /Please attach the \.stl file/);
     assert.match(summary, new RegExp(`Instant quote total: \\${quote.display.materialCostFormatted}`));
     assert.doesNotMatch(summary, /friend of|personal/i);
   });
