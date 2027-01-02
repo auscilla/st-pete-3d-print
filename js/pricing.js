@@ -20,10 +20,35 @@ import {
   getPriceMultiplier,
 } from "./config.js";
 
+export function normalizePromoCode(code) {
+  return String(code ?? "")
+    .trim()
+    .toUpperCase();
+}
+
+/**
+ * Resolve a typed promo code.
+ * Empty input is not an error. Unknown codes are invalid and must not change pricing.
+ */
+export function resolvePromoCode(code, config = CONFIG) {
+  const normalized = normalizePromoCode(code);
+  if (!normalized) {
+    return { status: "empty", friendPricing: false };
+  }
+
+  const expected = normalizePromoCode(config.friendPricingCode);
+  if (expected && normalized === expected) {
+    return { status: "applied", friendPricing: true };
+  }
+
+  return { status: "invalid", friendPricing: false };
+}
+
 export function calculateQuote({
   meshVolumeCm3,
   materialId,
   presetId,
+  friendPricing = false,
   config = CONFIG,
 } = {}) {
   if (!Number.isFinite(meshVolumeCm3) || meshVolumeCm3 <= 0) {
@@ -40,8 +65,9 @@ export function calculateQuote({
     throw new Error(`Unknown strength preset: ${presetId}`);
   }
 
-  const markupPercent = config.markupPercent;
-  const priceMultiplier = getPriceMultiplier(config);
+  const friendPricingApplied = Boolean(friendPricing);
+  const markupPercent = friendPricingApplied ? 0 : config.markupPercent;
+  const priceMultiplier = friendPricingApplied ? 1 : getPriceMultiplier(config);
   const effectiveVolumeCm3 = meshVolumeCm3 * preset.effectiveFillFactor;
   const weightGrams = effectiveVolumeCm3 * material.densityGPerCm3;
   const materialCost = (weightGrams / 1000) * material.costPerKg;
@@ -63,6 +89,7 @@ export function calculateQuote({
     markupAmount,
     priceMultiplier,
     totalQuote,
+    friendPricing: friendPricingApplied,
     display,
   };
 }

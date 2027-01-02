@@ -274,6 +274,20 @@
                 Strength / infill preset
                 <select id="preset"></select>
               </label>
+              <div class="promo-field">
+                <label for="promo-code">Discount / promo code</label>
+                <div class="promo-row">
+                  <input
+                    id="promo-code"
+                    type="text"
+                    autocomplete="off"
+                    spellcheck="false"
+                    autocapitalize="characters"
+                  />
+                  <button class="btn btn-secondary" id="apply-promo" type="button">Apply code</button>
+                </div>
+                <p class="hint" id="promo-status" hidden></p>
+              </div>
               <p>
                 <span class="badge" id="fit-badge">Fit check</span>
               </p>
@@ -294,12 +308,15 @@
               <dd id="out-weight">—</dd>
               <dt>Material cost</dt>
               <dd id="out-material-cost">—</dd>
-              <dt>150% markup</dt>
+              <dt id="out-markup-label">150% markup</dt>
               <dd id="out-markup">—</dd>
               <div class="total-row">
                 <dt>Instant quote total</dt>
                 <dd id="out-total">—</dd>
               </div>
+              <p class="friend-pricing-note" id="friend-pricing-note" hidden>
+                Friend pricing applied: material cost only.
+              </p>
             </dl>
           </div>
 

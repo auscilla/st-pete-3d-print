@@ -451,6 +451,42 @@ h3 {
   align-content: start;
 }
 
+.promo-field {
+  display: grid;
+  gap: 6px;
+}
+
+.promo-field > label {
+  font-weight: 700;
+}
+
+.promo-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.promo-row .btn {
+  min-height: 44px;
+  white-space: nowrap;
+}
+
+#promo-status[data-kind="ok"] {
+  color: var(--ok);
+}
+
+#promo-status[data-kind="bad"] {
+  color: var(--muted);
+}
+
+.friend-pricing-note {
+  margin: 4px 0 0;
+  color: var(--sun);
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
 .controls p,
 .quote-shell > p,
 .hero-card p {
@@ -693,7 +729,8 @@ textarea {
   .two-col,
   .maker-grid,
   .spec-grid,
-  .footer-grid {
+  .footer-grid,
+  .promo-row {
     grid-template-columns: 1fr;
   }
 
