@@ -185,6 +185,20 @@ export const CONFIG = {
    */
   friendPricingCode: "AUSTIN",
 
+  /**
+   * 360° bust viewer. Replace images/head/frame-00.webp … frame-NN.webp
+   * and update frameCount if the real render set uses a different length.
+   * Filenames are zero-padded to 2 digits: frame-00.webp.
+   */
+  headViewer: {
+    frameCount: 24,
+    frameDir: "images/head",
+    framePrefix: "frame-",
+    frameExt: "webp",
+    autoRotateMs: 140,
+    dragPixelsPerFrame: 8,
+  },
+
   quote: {
     maxFileBytes: 80 * 1024 * 1024,
     /** Treat overage smaller than this as a fit (floating-point / tessellation noise). */
@@ -209,4 +223,11 @@ export function getPresetById(id, config = CONFIG) {
 
 export function getBuildVolumeMm(config = CONFIG) {
   return config.printer.buildVolumeMm;
+}
+
+export function headFrameSrc(index, config = CONFIG) {
+  const viewer = config.headViewer;
+  const wrapped = ((index % viewer.frameCount) + viewer.frameCount) % viewer.frameCount;
+  const pad = String(wrapped).padStart(2, "0");
+  return `${viewer.frameDir}/${viewer.framePrefix}${pad}.${viewer.frameExt}`;
 }

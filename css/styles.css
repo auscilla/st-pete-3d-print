@@ -195,8 +195,8 @@ a {
   position: relative;
   isolation: isolate;
   width: 100%;
-  min-height: min(94vh, 900px);
-  padding: 34px 0 260px;
+  min-height: 0;
+  padding: 34px 0 46px;
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.78) 32%, rgba(255, 255, 255, 0.18) 58%, rgba(255, 255, 255, 0) 100%),
     linear-gradient(90deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.08) 24%, rgba(255, 255, 255, 0.08) 76%, rgba(255, 255, 255, 0.5) 100%),
@@ -429,6 +429,10 @@ h3 {
   padding: 46px 0;
 }
 
+.quote-section:has(#quote-results[hidden]) {
+  display: none;
+}
+
 .quote-shell,
 .maker-card {
   padding: 22px;
@@ -496,6 +500,7 @@ h3 {
 #quote,
 #quote-results,
 #maker,
+#machine,
 #scope,
 #specs,
 #faq {
@@ -631,6 +636,74 @@ textarea {
   font-size: 0.86rem;
 }
 
+.head-viewer {
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+  background: #ffffff;
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+}
+
+.head-viewer:active {
+  cursor: grabbing;
+}
+
+.head-viewer:focus-visible {
+  outline: 3px solid rgba(13, 148, 136, 0.45);
+  outline-offset: 3px;
+}
+
+.head-viewer img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 18px;
+  pointer-events: none;
+}
+
+.head-viewer-status {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  margin: 0;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--ink);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.head-viewer-hint {
+  margin-top: 10px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.86rem;
+}
+
+.head-viewer.is-ready .head-viewer-status {
+  display: none;
+}
+
+.machine-grid {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.machine-specs {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.machine-specs li + li {
+  margin-top: 8px;
+}
+
 .faq {
   display: grid;
   gap: 10px;
@@ -728,6 +801,7 @@ textarea {
   .quote-grid,
   .two-col,
   .maker-grid,
+  .machine-grid,
   .spec-grid,
   .footer-grid,
   .promo-row {
@@ -740,6 +814,15 @@ textarea {
 
   .hero-scene-mobile {
     order: -1;
+  }
+
+  .maker-card .maker-art {
+    margin: 4px 0 16px;
+  }
+
+  .maker-card .head-viewer,
+  .maker-card .head-viewer img {
+    width: 100%;
   }
 
   .header-inner {
@@ -786,6 +869,7 @@ textarea {
   #quote,
   #quote-results,
   #maker,
+  #machine,
   #scope,
   #specs,
   #faq {
