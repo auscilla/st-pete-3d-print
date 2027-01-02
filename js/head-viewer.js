@@ -5,6 +5,21 @@
 
 import { CONFIG, headFrameSrc } from "./config.js";
 
+export function placeHeadViewer() {
+  const figure = document.querySelector("#head-viewer")?.closest(".maker-art");
+  const card = document.querySelector(".maker-card");
+  const grid = document.querySelector(".maker-grid");
+  const heading = card?.querySelector("h3");
+  if (!figure || !card || !grid || !heading) return;
+
+  const mobile = window.matchMedia("(max-width: 860px)").matches;
+  if (mobile) {
+    if (figure.parentElement !== card) heading.after(figure);
+    return;
+  }
+  if (figure.parentElement !== grid) card.after(figure);
+}
+
 export function initHeadViewer(root = document.querySelector("#head-viewer"), config = CONFIG) {
   if (!root) return null;
 

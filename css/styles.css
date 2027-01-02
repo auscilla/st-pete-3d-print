@@ -195,8 +195,8 @@ a {
   position: relative;
   isolation: isolate;
   width: 100%;
-  min-height: min(94vh, 900px);
-  padding: 34px 0 260px;
+  min-height: 0;
+  padding: 34px 0 46px;
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.78) 32%, rgba(255, 255, 255, 0.18) 58%, rgba(255, 255, 255, 0) 100%),
     linear-gradient(90deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.08) 24%, rgba(255, 255, 255, 0.08) 76%, rgba(255, 255, 255, 0.5) 100%),
@@ -427,6 +427,10 @@ h3 {
 
 .section {
   padding: 46px 0;
+}
+
+.quote-section:has(#quote-results[hidden]) {
+  display: none;
 }
 
 .quote-shell,
@@ -810,6 +814,15 @@ textarea {
 
   .hero-scene-mobile {
     order: -1;
+  }
+
+  .maker-card .maker-art {
+    margin: 4px 0 16px;
+  }
+
+  .maker-card .head-viewer,
+  .maker-card .head-viewer img {
+    width: 100%;
   }
 
   .header-inner {
