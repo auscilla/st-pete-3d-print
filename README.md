@@ -24,11 +24,13 @@ npm test
 
 All tunable business, printer, material, and pricing values live in [`js/config.js`](js/config.js).
 
-Set these before launch:
+Current lead settings:
 
-- `business.contactEmail`
-- `business.phone` (optional)
-- `business.formEndpoint` (Formspree, Cloudflare Worker, Supabase Edge Function, or similar)
+- `business.contactEmail` is `aaron@uscilla.com`
+- `business.phone` is optional and blank
+- `business.formEndpoint` posts to GForms at `https://gforms.org/ajax/aaron@uscilla.com`
+
+The first live form submission sends an activation email to that inbox. STL attachments work on the free GForms tier up to 10 MB.
 
 Do not invent a street address, phone number, testimonials, or reviews.
 

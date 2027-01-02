@@ -20,10 +20,12 @@ describe("quote summary pricing copy", () => {
       filename: "cube.stl",
       fitResult,
       quote,
+      customer: { promoCode: "FRIEND" },
     });
 
     assert.match(summary, /Instant quote \(material \+ 150% markup\)/);
     assert.match(summary, /Markup \(150%\):/);
+    assert.match(summary, /Promo code: FRIEND/);
     assert.doesNotMatch(summary, /Friend pricing applied/);
     assert.match(summary, new RegExp(`Instant quote total: \\${quote.display.totalQuoteFormatted}`));
   });
@@ -39,12 +41,16 @@ describe("quote summary pricing copy", () => {
       filename: "cube.stl",
       fitResult,
       quote,
+      customer: { promoCode: "AUSTIN" },
+      stlAttached: true,
     });
 
     assert.match(summary, /Instant quote \(friend pricing: material cost only\)/);
     assert.match(summary, /Markup: \$0\.00 \(waived\)/);
+    assert.match(summary, /Promo code: AUSTIN/);
     assert.match(summary, /Friend pricing applied: material cost only\./);
+    assert.match(summary, /uploaded \.stl is attached/);
     assert.match(summary, new RegExp(`Instant quote total: \\${quote.display.materialCostFormatted}`));
-    assert.doesNotMatch(summary, /Austin/i);
+    assert.doesNotMatch(summary, /friend of|personal/i);
   });
 });

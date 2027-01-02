@@ -11,6 +11,7 @@ export function buildQuoteSummary({
   fitResult,
   quote,
   customer = {},
+  stlAttached = false,
   config = CONFIG,
 } = {}) {
   const lines = [
@@ -23,6 +24,7 @@ export function buildQuoteSummary({
     `Phone: ${customer.phone || "—"}`,
     `Needed by: ${formatNeededBy(customer.neededBy)}`,
     `Notes: ${customer.notes || "—"}`,
+    `Promo code: ${customer.promoCode || "—"}`,
     "",
     "STL",
     `File: ${filename || "—"}`,
@@ -69,7 +71,9 @@ export function buildQuoteSummary({
 
   lines.push(
     "",
-    "Please attach the .stl file to this email until a file-upload backend is connected.",
+    stlAttached
+      ? "The uploaded .stl is attached to this request when it is 10 MB or smaller."
+      : "Please attach the .stl file if it was not included with this request.",
   );
 
   return lines.join("\n");

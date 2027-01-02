@@ -322,7 +322,16 @@
 
           <h3>Rush-job request</h3>
           <p class="hint" id="contact-hint"></p>
-          <form id="rush-form" class="form-grid" novalidate>
+          <form id="rush-form" class="form-grid" method="post" enctype="multipart/form-data" novalidate>
+            <input
+              id="form-honey"
+              name="_honey"
+              type="text"
+              value=""
+              tabindex="-1"
+              autocomplete="off"
+              aria-hidden="true"
+            />
             <label>
               Name
               <input name="name" type="text" autocomplete="name" required />
@@ -353,8 +362,7 @@
               <button class="btn btn-secondary" id="email-summary" type="button">Open in Email</button>
             </div>
             <p class="status" id="form-status" role="status"></p>
-            <p class="fine-print">
-              Until a backend upload endpoint is connected, attach the <code>.stl</code> file to your email.
+            <p class="fine-print" id="form-fine-print">
               Instant quotes can change after a real slice if the mesh needs repair, supports, or multi-color purge.
             </p>
           </form>

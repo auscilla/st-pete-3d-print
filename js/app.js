@@ -1,6 +1,12 @@
 import { CONFIG } from "./config.js";
 import { checkBuildVolumeFit } from "./fit-check.js";
 import { calculateQuote, formatCm3, formatGrams, formatMm, resolvePromoCode } from "./pricing.js";
+import {
+  buildQuoteSubject,
+  canAttachStl,
+  interpretFormResponse,
+  successStatusMessage,
+} from "./form-delivery.js";
 import { buildMailtoUrl, buildQuoteSummary } from "./quote-summary.js";
 import { parseStl, StlParseError } from "./stl-parser.js";
 
@@ -40,6 +46,7 @@ const els = {
   total: document.querySelector("#out-total"),
   summary: document.querySelector("#quote-summary"),
   form: document.querySelector("#rush-form"),
+  formFinePrint: document.querySelector("#form-fine-print"),
   formStatus: document.querySelector("#form-status"),
   submitBtn: document.querySelector("#submit-quote"),
   copyBtn: document.querySelector("#copy-summary"),
@@ -261,16 +268,18 @@ function currentCustomer() {
     phone: String(data.get("phone") || "").trim(),
     neededBy: String(data.get("neededBy") || "").trim(),
     notes: String(data.get("notes") || "").trim(),
+    promoCode: String(els.promoCode?.value || "").trim(),
   };
 }
 
-function currentSummary() {
+function currentSummary({ stlAttached = false } = {}) {
   return buildQuoteSummary({
     filename: state.file?.name,
     parseResult: state.parseResult,
     fitResult: state.fitResult,
     quote: state.quote,
     customer: currentCustomer(),
+    stlAttached,
   });
 }
 
@@ -293,26 +302,54 @@ async function onSubmit(event) {
   }
   if (!els.form.reportValidity()) return;
 
-  const summary = currentSummary();
   const endpoint = CONFIG.business.formEndpoint.trim();
+  const attached = canAttachStl(state.file, CONFIG.business.formAttachmentMaxBytes);
+  const summary = currentSummary({ stlAttached: attached });
 
   if (endpoint) {
+    els.submitBtn.disabled = true;
     try {
+      const customer = currentCustomer();
       const payload = new FormData(els.form);
+      payload.set("name", customer.name);
+      payload.set("email", customer.email);
+      payload.set("phone", customer.phone || "—");
+      payload.set("neededBy", customer.neededBy);
+      payload.set("notes", customer.notes || "—");
+      payload.set("promoCode", customer.promoCode || "—");
       payload.set("quoteSummary", summary);
       payload.set("filename", state.file.name);
-      payload.set("instantQuoteUsd", String(state.quote.totalQuote));
-      if (state.file) payload.set("stl", state.file, state.file.name);
-      const response = await fetch(endpoint, { method: "POST", body: payload });
-      if (!response.ok) {
-        throw new Error(`Form endpoint returned ${response.status}`);
+      payload.set("materialCost", state.quote.display.materialCostFormatted);
+      payload.set(
+        "markup",
+        state.quote.friendPricing
+          ? `${state.quote.display.markupAmountFormatted} (waived)`
+          : `${state.quote.display.markupAmountFormatted} (${state.quote.markupPercent}%)`,
+      );
+      payload.set("instantQuoteTotal", state.quote.display.totalQuoteFormatted);
+      payload.set("_subject", buildQuoteSubject(customer.name));
+      payload.set("_replyto", customer.email);
+      payload.set("_template", "table");
+      payload.set("_url", window.location.href);
+      if (attached) payload.set("stl", state.file, state.file.name);
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: { Accept: "application/json" },
+        body: payload,
+      });
+      const answer = await response.json().catch(() => null);
+      const result = interpretFormResponse(answer);
+      if (!result.ok) {
+        throw new Error(result.message || `Form endpoint returned ${response.status}`);
       }
-      setFormStatus("Rush request sent. We will follow up using the email you provided.", "ok");
+      setFormStatus(successStatusMessage({ attached, activation: result.activation }), "ok");
     } catch (error) {
       setFormStatus(
-        "The form endpoint did not accept the request. Copy the quote summary or open it in email, and attach the STL.",
+        "The form could not send the request. Copy the quote summary or open it in email, and attach the STL.",
         "bad",
       );
+    } finally {
+      els.submitBtn.disabled = !state.fitResult?.fits;
     }
     return;
   }
@@ -373,8 +410,14 @@ function updateContactHints() {
   if (!hint) return;
 
   hint.textContent = endpoint
-    ? "Quote requests are sent through the shop form."
+    ? "Send this form and the shop receives your quote request by email."
     : "Online file upload is not connected yet. Use Copy Quote Summary or Open in Email, and attach the .stl file.";
+
+  if (els.formFinePrint) {
+    els.formFinePrint.textContent = endpoint
+      ? "STL files up to 10 MB are attached to the request. Larger files should be emailed after you send the form. Instant quotes can change after a real slice if the mesh needs repair, supports, or multi-color purge."
+      : "Until a backend upload endpoint is connected, attach the .stl file to your email. Instant quotes can change after a real slice if the mesh needs repair, supports, or multi-color purge.";
+  }
 }
 
 function updateFooterContact() {
