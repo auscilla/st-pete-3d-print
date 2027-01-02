@@ -496,6 +496,7 @@ h3 {
 #quote,
 #quote-results,
 #maker,
+#machine,
 #scope,
 #specs,
 #faq {
@@ -631,6 +632,74 @@ textarea {
   font-size: 0.86rem;
 }
 
+.head-viewer {
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+  background: #e8ecee;
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+}
+
+.head-viewer:active {
+  cursor: grabbing;
+}
+
+.head-viewer:focus-visible {
+  outline: 3px solid rgba(13, 148, 136, 0.45);
+  outline-offset: 3px;
+}
+
+.head-viewer img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 18px;
+  pointer-events: none;
+}
+
+.head-viewer-status {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  margin: 0;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--ink);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.head-viewer-hint {
+  margin-top: 10px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.86rem;
+}
+
+.head-viewer.is-ready .head-viewer-status {
+  display: none;
+}
+
+.machine-grid {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.machine-specs {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.machine-specs li + li {
+  margin-top: 8px;
+}
+
 .faq {
   display: grid;
   gap: 10px;
@@ -728,6 +797,7 @@ textarea {
   .quote-grid,
   .two-col,
   .maker-grid,
+  .machine-grid,
   .spec-grid,
   .footer-grid,
   .promo-row {
@@ -786,6 +856,7 @@ textarea {
   #quote,
   #quote-results,
   #maker,
+  #machine,
   #scope,
   #specs,
   #faq {

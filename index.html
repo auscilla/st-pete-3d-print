@@ -380,6 +380,36 @@
             </p>
           </article>
           <figure class="maker-art">
+            <div
+              class="head-viewer is-loading"
+              id="head-viewer"
+              tabindex="0"
+              role="slider"
+              aria-label="3D-printed PLA bust of Aaron, drag to rotate"
+              aria-valuemin="0"
+              aria-valuemax="23"
+              aria-valuenow="0"
+              aria-valuetext="Frame 1 of 24"
+            >
+              <img
+                id="head-viewer-image"
+                src="images/head/frame-00.webp"
+                width="900"
+                height="900"
+                alt="3D-printed PLA bust of Aaron, drag to rotate"
+                draggable="false"
+              />
+              <p class="head-viewer-status" id="head-viewer-status">Loading bust…</p>
+            </div>
+            <figcaption class="head-viewer-hint">Drag to spin</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="section wrap" id="machine" aria-labelledby="machine-title">
+        <h2 id="machine-title">The Machine</h2>
+        <div class="machine-grid">
+          <figure class="maker-art">
             <img
               src="images/bambu-p2s-ams.webp"
               width="1152"
@@ -388,6 +418,18 @@
             />
             <figcaption>Bambu Lab P2S + AMS 2 Pro · 256 × 256 × 256 mm</figcaption>
           </figure>
+          <article class="panel">
+            <h3>Bambu Lab P2S with AMS 2 Pro</h3>
+            <ul class="machine-specs">
+              <li>Bambu Lab P2S with AMS 2 Pro</li>
+              <li>Build volume 256 × 256 × 256 mm</li>
+              <li>Multi-color and multi-material printing via the AMS 2 Pro</li>
+              <li>Hardened steel nozzle, max 300 °C</li>
+              <li>Enclosed chamber with no active chamber heating</li>
+              <li>Textured PEI flexible steel plate, max heatbed 110 °C</li>
+              <li>AMS 2 Pro filament drying up to 65 °C</li>
+            </ul>
+          </article>
         </div>
       </section>
 

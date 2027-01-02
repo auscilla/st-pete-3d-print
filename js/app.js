@@ -3,6 +3,7 @@ import { checkBuildVolumeFit } from "./fit-check.js";
 import { calculateQuote, formatCm3, formatGrams, formatMm, resolvePromoCode } from "./pricing.js";
 import { buildZapierFields, postZapierForm, successStatusMessage } from "./form-delivery.js";
 import { buildMailtoUrl, buildQuoteSummary } from "./quote-summary.js";
+import { initHeadViewer } from "./head-viewer.js";
 import { parseStl, StlParseError } from "./stl-parser.js";
 
 const state = {
@@ -61,6 +62,7 @@ function init() {
   if (els.amsNote) els.amsNote.textContent = CONFIG.printer.ams.note;
   updateContactHints();
   updateFooterContact();
+  initHeadViewer();
 }
 
 function fillMaterialAndPresetOptions() {
