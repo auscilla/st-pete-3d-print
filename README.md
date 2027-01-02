@@ -28,9 +28,9 @@ Current lead settings:
 
 - `business.contactEmail` is `aaron@uscilla.com`
 - `business.phone` is optional and blank
-- `business.formEndpoint` posts to GForms at `https://gforms.org/ajax/aaron@uscilla.com`
+- `business.formEndpoint` posts multipart form fields to the Zapier catch hook
 
-The first live form submission sends an activation email to that inbox. STL attachments work on the free GForms tier up to 10 MB.
+The web form sends the quote details and STL filename. It does not upload the STL binary.
 
 Do not invent a street address, phone number, testimonials, or reviews.
 

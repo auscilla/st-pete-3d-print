@@ -11,7 +11,6 @@ export function buildQuoteSummary({
   fitResult,
   quote,
   customer = {},
-  stlAttached = false,
   config = CONFIG,
 } = {}) {
   const lines = [
@@ -69,12 +68,7 @@ export function buildQuoteSummary({
     lines.push("", "Instant quote: unavailable because the part exceeds the 256 × 256 × 256 mm P2S build volume.");
   }
 
-  lines.push(
-    "",
-    stlAttached
-      ? "The uploaded .stl is attached to this request when it is 10 MB or smaller."
-      : "Please attach the .stl file if it was not included with this request.",
-  );
+  lines.push("", "Please attach the .stl file to the follow-up email. The web form sends the filename only.");
 
   return lines.join("\n");
 }
