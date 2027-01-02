@@ -44,16 +44,25 @@ export function buildQuoteSummary({
   }
 
   if (quote && fitResult?.fits) {
+    const quoteHeading = quote.friendPricing
+      ? "Instant quote (friend pricing: material cost only)"
+      : "Instant quote (material + 150% markup)";
+    const markupLine = quote.friendPricing
+      ? `Markup: ${quote.display.markupAmountFormatted} (waived)`
+      : `Markup (${quote.markupPercent}%): ${quote.display.markupAmountFormatted}`;
     lines.push(
       "",
-      "Instant quote (material + 150% markup)",
+      quoteHeading,
       `Material: ${quote.material.name}`,
       `Preset: ${quote.preset.name} (effective fill ${Math.round(quote.preset.effectiveFillFactor * 100)}%)`,
       `Estimated filament: ${formatGrams(quote.weightGrams)}`,
       `Material cost: ${quote.display.materialCostFormatted}`,
-      `Markup (${quote.markupPercent}%): ${quote.display.markupAmountFormatted}`,
+      markupLine,
       `Instant quote total: ${quote.display.totalQuoteFormatted}`,
     );
+    if (quote.friendPricing) {
+      lines.push("Friend pricing applied: material cost only.");
+    }
   } else if (fitResult && !fitResult.fits) {
     lines.push("", "Instant quote: unavailable because the part exceeds the 256 × 256 × 256 mm P2S build volume.");
   }

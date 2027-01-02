@@ -1,6 +1,6 @@
 import { CONFIG } from "./config.js";
 import { checkBuildVolumeFit } from "./fit-check.js";
-import { calculateQuote, formatCm3, formatGrams, formatMm } from "./pricing.js";
+import { calculateQuote, formatCm3, formatGrams, formatMm, resolvePromoCode } from "./pricing.js";
 import { buildMailtoUrl, buildQuoteSummary } from "./quote-summary.js";
 import { parseStl, StlParseError } from "./stl-parser.js";
 
@@ -9,6 +9,7 @@ const state = {
   parseResult: null,
   fitResult: null,
   quote: null,
+  friendPricing: false,
 };
 
 const els = {
@@ -21,6 +22,11 @@ const els = {
   results: document.querySelector("#quote-results"),
   material: document.querySelector("#material"),
   preset: document.querySelector("#preset"),
+  promoCode: document.querySelector("#promo-code"),
+  applyPromo: document.querySelector("#apply-promo"),
+  promoStatus: document.querySelector("#promo-status"),
+  friendPricingNote: document.querySelector("#friend-pricing-note"),
+  markupLabel: document.querySelector("#out-markup-label"),
   fitBadge: document.querySelector("#fit-badge"),
   fitMessage: document.querySelector("#fit-message"),
   bbox: document.querySelector("#out-bbox"),
@@ -105,6 +111,36 @@ function bindUpload() {
 function bindQuoteControls() {
   els.material.addEventListener("change", refreshQuote);
   els.preset.addEventListener("change", refreshQuote);
+  els.applyPromo?.addEventListener("click", applyPromoCode);
+  els.promoCode?.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      applyPromoCode();
+    }
+  });
+}
+
+function applyPromoCode() {
+  const result = resolvePromoCode(els.promoCode?.value);
+  if (result.status === "invalid") {
+    setPromoStatus("That code isn't recognized. Your quote is unchanged.", "bad");
+    return;
+  }
+
+  state.friendPricing = result.friendPricing;
+  if (result.status === "applied") {
+    setPromoStatus("Friend pricing applied: material cost only.", "ok");
+  } else {
+    setPromoStatus("", "");
+  }
+  refreshQuote();
+}
+
+function setPromoStatus(message, kind = "") {
+  if (!els.promoStatus) return;
+  els.promoStatus.hidden = !message;
+  els.promoStatus.textContent = message;
+  els.promoStatus.dataset.kind = kind;
 }
 
 function bindForm() {
@@ -172,6 +208,7 @@ function refreshQuote() {
     meshVolumeCm3: state.parseResult.volumeCm3,
     materialId: els.material.value,
     presetId: els.preset.value,
+    friendPricing: state.friendPricing,
   });
   state.quote = quote;
 
@@ -184,13 +221,20 @@ function refreshQuote() {
   if (state.fitResult.fits) {
     els.weight.textContent = formatGrams(quote.weightGrams);
     els.materialCost.textContent = quote.display.materialCostFormatted;
-    els.markup.textContent = `${quote.display.markupAmountFormatted} (${quote.markupPercent}%)`;
+    if (els.markupLabel) {
+      els.markupLabel.textContent = quote.friendPricing ? "Markup" : "150% markup";
+    }
+    els.markup.textContent = quote.friendPricing
+      ? `${quote.display.markupAmountFormatted} (waived)`
+      : `${quote.display.markupAmountFormatted} (${quote.markupPercent}%)`;
     els.total.textContent = quote.display.totalQuoteFormatted;
+    if (els.friendPricingNote) els.friendPricingNote.hidden = !quote.friendPricing;
   } else {
     els.weight.textContent = "Unavailable";
     els.materialCost.textContent = "Unavailable";
     els.markup.textContent = "Unavailable";
     els.total.textContent = "No quote — oversized";
+    if (els.friendPricingNote) els.friendPricingNote.hidden = true;
   }
 
   els.fitBadge.className = `badge ${state.fitResult.fits ? (state.fitResult.rotationNeeded ? "badge-warn" : "badge-ok") : "badge-bad"}`;

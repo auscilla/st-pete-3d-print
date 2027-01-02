@@ -181,6 +181,12 @@ export const CONFIG = {
   /** 150% markup on material cost → priceMultiplier 2.5 */
   markupPercent: 150,
 
+  /**
+   * Optional quote promo. Matching is case-insensitive after trim.
+   * A match prices the job at estimated filament cost only (markup waived).
+   */
+  friendPricingCode: "AUSTIN",
+
   quote: {
     maxFileBytes: 80 * 1024 * 1024,
     /** Treat overage smaller than this as a fit (floating-point / tessellation noise). */
